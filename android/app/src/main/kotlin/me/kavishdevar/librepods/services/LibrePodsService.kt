@@ -155,19 +155,6 @@ class LibrePodsService: Service() {
         (application as LibrePodsApplication).proximityCardWindow
     }
 
-    @Suppress("unused")
-    private fun observeCameraState() {
-        CoroutineScope(Dispatchers.IO).launch {
-            LibrePodsAccessibilityService.isCameraOpen.collect { isCamera ->
-                if (isCamera) {
-                    Log.d(TAG, "Camera is open")
-                } else {
-                    Log.d(TAG, "Camera is closed")
-                }
-            }
-        }
-    }
-
     private var isCallRinging = false
 
     private val telephonyCallback = object: TelephonyCallback(), TelephonyCallback.CallStateListener {
@@ -299,6 +286,8 @@ class LibrePodsService: Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Fork: HeartRateService may have created this service before it was started.
+        startForegroundNotification()
         if (intent != null) {
             when (intent.action) {
                 LibrePodsIntents.ACTION_CONNECT -> {

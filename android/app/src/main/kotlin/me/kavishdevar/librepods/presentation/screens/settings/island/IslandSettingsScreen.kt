@@ -82,13 +82,6 @@ fun IslandSettingsRoute(
         navigateToCompactSizeAndPosition = navigateToCompactSizeAndPosition,
         navigateToExpandedCustomize = navigateToExpandedCustomize,
         navigateToCompactCustomize = navigateToCompactCustomize,
-        navigateToAndroidAccessibility = {
-            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            context.startActivity(intent)
-        },
-        accessibilityServiceAvailable = uiState.accessibilityServiceAvailable,
         updateIslandSettings = { islandSettings ->
             viewModel.updateSettings {
                 it.copy(
@@ -123,8 +116,6 @@ fun IslandSettingsScreen(
     navigateToExpandedCustomize: () -> Unit,
     navigateToCompactCustomize: () -> Unit,
     islandSettings: IslandSettings,
-    navigateToAndroidAccessibility: () -> Unit,
-    accessibilityServiceAvailable: Boolean,
     updateIslandSettings: (IslandSettings) -> Unit,
     resetAllIslandSettings: () -> Unit,
     showIsland: () -> Unit,
@@ -173,27 +164,6 @@ fun IslandSettingsScreen(
                                 )
                             )
                         }
-                    )
-                }
-
-                StyledList {
-                    styledToggle(
-                        label = stringResource(R.string.keep_compact_island_visible),
-                        description = stringResource(R.string.island_accessibility_service_needed),
-                        checked = islandSettings.keepCompactVisible,
-                        enabled = accessibilityServiceAvailable,
-                        onCheckedChange = {
-                            updateIslandSettings(
-                                islandSettings.copy(
-                                    keepCompactVisible = it
-                                )
-                            )
-                        }
-                    )
-                    styledListItem(
-                        contentText = stringResource(R.string.accessibility_service),
-                        supportingText = if (accessibilityServiceAvailable) stringResource(R.string.available) else stringResource(R.string.not_available),
-                        onClick = navigateToAndroidAccessibility,
                     )
                 }
 
@@ -318,8 +288,6 @@ fun IslandSettingsScreenPreview(){
             navigateToExpandedCustomize = {},
             navigateToCompactCustomize = {},
             islandSettings = islandSettings.value,
-            navigateToAndroidAccessibility = {},
-            accessibilityServiceAvailable = false,
             updateIslandSettings = { islandSettings.value = it },
             resetAllIslandSettings = {},
             showIsland = {},

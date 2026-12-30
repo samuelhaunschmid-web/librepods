@@ -48,7 +48,6 @@ import me.kavishdevar.librepods.data.app.Design
 import me.kavishdevar.librepods.database.app.AppSettingsEntity
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
 import me.kavishdevar.librepods.data.app.NightTheme
-import me.kavishdevar.librepods.services.LibrePodsAccessibilityService
 import kotlin.math.roundToInt
 
 enum class IslandType {
@@ -93,13 +92,6 @@ class IslandWindow(
 
     private var openApp: () -> Unit = {}
 
-    var usingAccessibilityService by mutableStateOf(false)
-        private set
-
-    init {
-        usingAccessibilityService = context is LibrePodsAccessibilityService
-    }
-
     var islandState by mutableStateOf(IslandState.CLOSE)
         private set
 
@@ -113,7 +105,6 @@ class IslandWindow(
         }
 
         this.context = context
-        this.usingAccessibilityService = context is LibrePodsAccessibilityService
         this.windowManager = context.getSystemService(WindowManager::class.java)
 
         updateWindowParams(islandState)
@@ -198,8 +189,6 @@ class IslandWindow(
             return
         }
 
-        Log.d("IslandWindow", "Showing island window: accessibility = $usingAccessibilityService")
-
         this.batteryLevel = batteryLevel
 
         this.name = name
@@ -251,11 +240,7 @@ class IslandWindow(
     }
 
     private fun createLayoutParams(state: IslandState = islandState): WindowManager.LayoutParams {
-        val windowType = if (context is android.accessibilityservice.AccessibilityService) {
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-        } else {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        }
+        val windowType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         return WindowManager.LayoutParams(
             if (state == IslandState.EXPANDED) appSettings.islandSettings.expandedWidth.toInt()
             else WindowManager.LayoutParams.WRAP_CONTENT,

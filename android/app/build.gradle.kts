@@ -78,6 +78,11 @@ android {
 
     defaultConfig {
         applicationId = "me.kavishdevar.librepods"
+        externalNativeBuild {
+            cmake {
+                arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+            }
+        }
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName
@@ -94,9 +99,8 @@ android {
                     arguments += "-DCMAKE_BUILD_TYPE=Release"
                 }
             }
-            if (releaseSigningAvailable) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            // Fork: must be the key Stravam is signed with, otherwise Stravam may not start the measurement.
+            signingConfig = signingConfigs.getByName(if (releaseSigningAvailable) "release" else "debug")
             defaultConfig {
                 minSdk = 33
             }
@@ -114,6 +118,7 @@ android {
     productFlavors {
         create("foss") {
             dimension = "env"
+            versionNameSuffix = "-stravam.1"
             buildConfigField("Boolean", "PLAY_BUILD", "false")
         }
         create("play") {
@@ -146,7 +151,8 @@ android {
         checkGeneratedSources = false
     }
 
-    ndkVersion = "30.0.14904198"
+    // Fork: the NDK installed on the build server. Before 28 it needs the flag below for 16 KB pages.
+    ndkVersion = "27.1.12297006"
 
     flavorDimensions += "env"
 }

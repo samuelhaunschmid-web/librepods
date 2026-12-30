@@ -11,13 +11,11 @@ import me.kavishdevar.librepods.data.xposed.XposedRemotePrefProvider
 import me.kavishdevar.librepods.database.app.AppSettingsEntity
 import me.kavishdevar.librepods.database.app.AppStateEntity
 import me.kavishdevar.librepods.repository.AppDataRepository
-import me.kavishdevar.librepods.services.LibrePodsAccessibilityService
 
 data class AppUiState(
     val state: AppStateEntity = AppStateEntity(),
     val settings: AppSettingsEntity = AppSettingsEntity(),
 
-    val accessibilityServiceAvailable: Boolean = false,
     val vendorIdHook: Boolean = false,
     val isPremium: Boolean = false,
 
@@ -43,25 +41,17 @@ class AppSettingsViewModel(
         Pair(appState, appSettings)
     }
 
-    private val extras = combine(
-        vendorIdHook,
-        LibrePodsAccessibilityService.instance,
-    ) {
-        Pair(vendorIdHook, LibrePodsAccessibilityService.instance)
-    }
-
     val uiState = combine(
         appData,
         BillingManager.provider.isPremium,
-        extras,
+        vendorIdHook,
         _showResetDialog
-    ) { (state, settings), isPremium, (vendorIdHook, accessibilityService), _showResetDialog ->
+    ) { (state, settings), isPremium, vendorIdHook, _showResetDialog ->
         AppUiState(
             state = state,
             settings = settings,
             isPremium = isPremium,
-            vendorIdHook = vendorIdHook.value,
-            accessibilityServiceAvailable = accessibilityService.value != null,
+            vendorIdHook = vendorIdHook,
             showResetDialog = _showResetDialog
         )
     }.stateIn(
@@ -72,7 +62,6 @@ class AppSettingsViewModel(
             settings = appDataRepository.settings.value,
             isPremium = BillingManager.provider.isPremium.value,
             vendorIdHook = vendorIdHook.value,
-            accessibilityServiceAvailable = LibrePodsAccessibilityService.instance.value != null,
             showResetDialog = _showResetDialog.value
         )
     )

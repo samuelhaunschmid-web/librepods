@@ -25,7 +25,6 @@ import me.kavishdevar.librepods.repository.AppleRepository
 import me.kavishdevar.librepods.repository.HeartRateRepository
 import me.kavishdevar.librepods.repository.RecordingRepository
 import me.kavishdevar.librepods.repository.WidgetConfigRepository
-import me.kavishdevar.librepods.services.LibrePodsAccessibilityService
 import me.kavishdevar.librepods.utils.XposedServiceHolder
 import me.kavishdevar.librepods.utils.XposedState
 
@@ -74,14 +73,6 @@ class LibrePodsApplication: Application(), XposedServiceHelper.OnServiceListener
 
         islandWindow = IslandWindow(applicationContext, appDataRepository.settings.value)
         proximityCardWindow = ProximityCardWindow(applicationContext, appDataRepository.settings.value)
-
-        scope.launch {
-            LibrePodsAccessibilityService.instance.collect {
-                Log.d("LibrePodsApplication", "LibrePodsAccessibilityService instance: $it")
-                islandWindow.updateContext(it?: applicationContext)
-                proximityCardWindow.updateContext(it?: applicationContext)
-            }
-        }
 
         scope.launch {
             appDataRepository.settings.collect {

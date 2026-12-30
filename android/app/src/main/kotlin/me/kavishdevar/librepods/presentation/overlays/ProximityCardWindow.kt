@@ -35,7 +35,6 @@ import me.kavishdevar.librepods.data.app.NightTheme
 import me.kavishdevar.librepods.data.app.ProximityCardSettings
 import me.kavishdevar.librepods.database.app.AppSettingsEntity
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
-import me.kavishdevar.librepods.services.LibrePodsAccessibilityService
 import kotlin.math.roundToInt
 
 enum class ProximityCardState {
@@ -63,13 +62,6 @@ class ProximityCardWindow(
     private var onConnect: () -> Unit = {}
     private var airPodsConnected by mutableStateOf(false)
 
-    var usingAccessibilityService by mutableStateOf(false)
-        private set
-
-    init {
-        usingAccessibilityService = context is LibrePodsAccessibilityService
-    }
-
     var cardState by mutableStateOf(ProximityCardState.CLOSED)
         private set
 
@@ -83,7 +75,6 @@ class ProximityCardWindow(
         }
 
         this.context = context
-        this.usingAccessibilityService = context is LibrePodsAccessibilityService
         this.windowManager = context.getSystemService(WindowManager::class.java)
 
         updateWindowParams()
@@ -181,11 +172,7 @@ class ProximityCardWindow(
     }
 
     private fun createLayoutParams(): WindowManager.LayoutParams {
-        val windowType = if (context is android.accessibilityservice.AccessibilityService) {
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-        } else {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        }
+        val windowType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
         val cardSettings = appSettings.proximityCardSettings
 

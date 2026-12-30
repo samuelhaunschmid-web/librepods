@@ -1,3 +1,6 @@
+> [!NOTE]
+> This is a personal fork of [LibrePods](https://github.com/kavishdevar/librepods) (branch `stravam`, changed since December 2026, GPLv3 like the original). It adds `HeartRateService`: the app Stravam, signed with the same key, binds to it and the AirPods measure the heart rate for as long as it stays bound. The accessibility service is removed.
+
 > [!WARNING]
 > librepods.org is not an official website of the LibrePods project. It inaccurately claims to be the official website of the project by claiming copyrights and using the LibrePods logo in the footer. And at the same time, they say that the project is not affiliated with the LibrePods project or its developers.
 > 
